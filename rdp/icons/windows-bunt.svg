@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <!-- oben links: rot -->
+  <path d="M28 52 Q58 36 92 44 Q108 48 122 56 L110 124 Q92 114 74 110 Q44 104 16 118 Z" fill="#F25022"/>
+  <!-- oben rechts: grün -->
+  <path d="M130 60 Q152 72 176 74 Q206 76 240 58 L228 126 Q196 142 166 140 Q140 138 118 128 Z" fill="#7FBA00"/>
+  <!-- unten links: blau -->
+  <path d="M14 128 Q44 114 74 120 Q92 124 108 132 L96 200 Q80 190 60 186 Q32 180 2 196 Z" fill="#00A4EF"/>
+  <!-- unten rechts: gelb -->
+  <path d="M116 136 Q140 148 166 150 Q196 152 226 136 L214 204 Q182 220 152 218 Q126 216 104 204 Z" fill="#FFB900"/>
+</svg>
