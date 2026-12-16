@@ -1,5 +1,6 @@
 #!/bin/bash
-# Spielt eine Medien-URL aus dem Clipboard sofort in mpv ab.
+# Spielt eine Medien-URL aus dem Clipboard sofort in mpv ab: direkte Links
+# (mp4, mp3, m3u8 ...) sowie Videoseiten von YouTube, ARD, ZDF, 3sat und Arte.
 # Wird von CopyQ aufgerufen (automatischer Befehl "Medien-URL in mpv"),
 # der Clipboard-Text kommt über stdin. Kein eigener Hintergrundprozess.
 
@@ -15,7 +16,28 @@ url="${url%"${url##*[![:space:]]}"}"
 # Genau eine URL; Endung am Ende des Pfads, danach höchstens ?... oder #...
 shopt -s nocasematch
 re="^https?://[^/[:space:]]+/[^?#[:space:]]*\.($VIDEO|$AUDIO|$PLAYLIST)([?#][^[:space:]]*)?$"
-[[ $url =~ $re ]] || exit 0
+
+# Videoseiten, die mpv über yt-dlp abspielt. Nur einzelne Filme/Folgen,
+# keine Übersichts-, Serien- oder Kanalseiten.
+SEITEN=(
+    # YouTube
+    "^https?://((www|m|music)\.)?youtube\.com/(watch\?([^[:space:]#]*&)?v=|shorts/|live/)[a-z0-9_-]{11}([^a-z0-9_-][^[:space:]]*)?$"
+    "^https?://youtu\.be/[a-z0-9_-]{11}([/?#][^[:space:]]*)?$"
+    # ARD (mit BR, WDR, NDR, SWR, MDR, HR, RBB, SR)
+    "^https?://((www|beta)\.)?ardmediathek\.de/([^/?#[:space:]]+/)?(video|live|player)/[^?#[:space:]]+([?#][^[:space:]]*)?$"
+    # ZDF
+    "^https?://(www\.)?zdf\.de/(video|play)/[^/?#[:space:]]+/[^?#[:space:]]+([?#][^[:space:]]*)?$"
+    # 3sat
+    "^https?://(www\.)?3sat\.de/([^/?#[:space:]]+/){2,}[^/?#[:space:]]+\.html([?#][^[:space:]]*)?$"
+    # Arte
+    "^https?://(www\.)?arte\.tv/[a-z]{2}/videos/[0-9]{6}-[0-9]{3}-[af]([/?#][^[:space:]]*)?$"
+)
+
+treffer=
+for muster in "$re" "${SEITEN[@]}"; do
+    [[ $url =~ $muster ]] && { treffer=1; break; }
+done
+[[ $treffer ]] || exit 0
 
 # Ein Kopiervorgang kann mehrere Clipboard-Ereignisse auslösen:
 # dieselbe URL innerhalb von 2 Sekunden nur einmal starten.
@@ -31,7 +53,8 @@ printf '%s\n%s\n' "$now" "$url" > "$stamp"
 exec 9>&-
 
 # Fenster sofort zeigen (auch bei MP3, damit man es schließen kann)
-mpv --force-window=immediate -- "$url" >/dev/null 2>&1
+# no-playlist: bei YouTube-Links mit &list=... nur das eine Video
+mpv --force-window=immediate --ytdl-raw-options-append=no-playlist= -- "$url" >/dev/null 2>&1
 if [ $? -eq 2 ]; then
     notify-send -i mpv "mpv" "Konnte die URL aus dem Clipboard nicht abspielen."
 fi
