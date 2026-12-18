@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Windows RDP
+Name[en_US]=windows-pc
+Comment=Windows-Rechner wecken und per RDP verbinden
+Exec=@HOME@/.local/bin/rdp-windows.sh
+Icon=@HOME@/.local/share/icons/windows-bunt.svg
+Terminal=false
+Categories=Network;RemoteAccess;
+Keywords=windows;rdp;remote;windows-pc;

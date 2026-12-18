@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Close All Windows
+Comment=Alle offenen Fenster schließen
+Exec=@HOME@/.local/bin/close-all-windows.sh
+Icon=window-close
+Terminal=false
+Categories=Utility;
+Keywords=fenster;schließen;close;windows;
