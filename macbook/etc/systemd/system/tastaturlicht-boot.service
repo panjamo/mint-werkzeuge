@@ -1,0 +1,10 @@
+[Unit]
+Description=Tastaturlicht am Anmeldebildschirm wiederherstellen
+After=display-manager.service
+
+[Service]
+Type=exec
+ExecStart=/usr/local/sbin/tastaturlicht-boot.sh
+
+[Install]
+WantedBy=graphical.target
