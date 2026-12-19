@@ -49,7 +49,8 @@ esc() { printf '%s' "${1// /\\040}"; }
   echo "# BEGIN nas-einbinden"
   for i in "${!SH[@]}"; do
     # vers=2.0: die NAS kann (Stand 12/2026) nichts Neueres
-    echo "$(esc "//$HOST/${SH[i]}") $(esc "${MP[i]}") cifs credentials=$CRED,vers=2.0,uid=$OWNER_UID,gid=$OWNER_GID,file_mode=0644,dir_mode=0755,iocharset=utf8,_netdev,nofail,x-systemd.automount,x-systemd.idle-timeout=300,x-systemd.mount-timeout=15 0 0"
+    # before=remote-fs: beim Abschalten erst Programme beenden, dann aushängen; echo_interval: totes NAS schneller erkennen
+    echo "$(esc "//$HOST/${SH[i]}") $(esc "${MP[i]}") cifs credentials=$CRED,vers=2.0,uid=$OWNER_UID,gid=$OWNER_GID,file_mode=0644,dir_mode=0755,iocharset=utf8,_netdev,nofail,x-systemd.before=remote-fs.target,echo_interval=10,x-systemd.automount,x-systemd.idle-timeout=300,x-systemd.mount-timeout=15 0 0"
   done
   echo "# END nas-einbinden"
 } > "$TMP.fstab"
