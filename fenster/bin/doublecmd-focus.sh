@@ -10,5 +10,5 @@ win_id=$(wmctrl -lx | awk 'tolower($3) ~ /doublecmd/ {
 if [[ -n "$win_id" ]]; then
     wmctrl -i -R "$win_id"
 else
-    setsid doublecmd >/dev/null 2>&1 &
+    setsid doublecmd -P R >/dev/null 2>&1 &
 fi
