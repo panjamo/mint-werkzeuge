@@ -1,0 +1,11 @@
+[Unit]
+Description=Einmal täglich eigene Programme aktualisieren (sysup)
+
+[Timer]
+OnCalendar=daily
+# war der Rechner aus, beim nächsten Anmelden nachholen
+Persistent=true
+RandomizedDelaySec=5min
+
+[Install]
+WantedBy=timers.target
