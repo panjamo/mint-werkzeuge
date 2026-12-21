@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Startet FSearch so, dass Ordner per Doppelklick im Double Commander aufgehen
+# (eigene Zuordnung in ~/.config/x-fsearch-mimeapps.list, nur für FSearch).
+export XDG_CURRENT_DESKTOP=X-FSearch:X-Cinnamon
+exec fsearch "$@"

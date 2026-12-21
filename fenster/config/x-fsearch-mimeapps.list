@@ -1,0 +1,3 @@
+# Nur für FSearch (gestartet über fsearch-dc mit XDG_CURRENT_DESKTOP=X-FSearch:X-Cinnamon)
+[Default Applications]
+inode/directory=dc-zeigen.desktop

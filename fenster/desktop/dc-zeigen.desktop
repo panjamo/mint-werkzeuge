@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Ordner im Double Commander (rechts)
+Exec=@HOME@/.local/bin/dc-zeigen.sh --ordner %f
+Icon=doublecmd
+NoDisplay=true
+MimeType=inode/directory;
