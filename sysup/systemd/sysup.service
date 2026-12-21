@@ -1,5 +1,5 @@
 [Unit]
-Description=Eigene Programme aktualisieren (wie Alias sysup: deno, yt-dlp, SimpMusic)
+Description=Eigene Programme aktualisieren (wie Alias sysup: deno, yt-dlp, SimpMusic, signal-cli, rclone, Claude Code; ohne calibre/RustDesk, die brauchen sudo)
 
 [Service]
 Type=oneshot
@@ -10,4 +10,7 @@ ExecStartPre=-/bin/bash -c 'for i in {1..40}; do curl -sfI -m 10 -o /dev/null ht
 ExecStart=-%h/.local/bin/deno upgrade
 ExecStart=-%h/.local/bin/yt-dlp -U
 ExecStart=-%h/.local/bin/simpmusic-update.sh
+ExecStart=-%h/.local/bin/signal-cli-update.sh
+ExecStart=-%h/.local/bin/rclone selfupdate
+ExecStart=-%h/.local/bin/claude update
 TimeoutStartSec=1h
