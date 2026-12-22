@@ -1,0 +1,6 @@
+[Unit]
+Description=An die Déjà-Dup-Sicherung erinnern, wenn sie älter als 7 Tage ist
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/sicherung-erinnern.sh

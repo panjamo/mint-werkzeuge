@@ -1,0 +1,10 @@
+[Unit]
+Description=Täglich um 19 Uhr prüfen, ob eine Sicherung fällig ist
+
+[Timer]
+OnCalendar=*-*-* 19:00
+# war der Rechner aus, beim nächsten Anmelden nachholen
+Persistent=true
+
+[Install]
+WantedBy=timers.target
