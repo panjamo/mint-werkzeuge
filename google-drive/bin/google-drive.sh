@@ -25,6 +25,23 @@ konto() {   # setzt REMOTE, DIR, NAME
 eingebunden() { grep -qF " $DIR fuse.rclone " /proc/mounts; }
 offen()       { grep -rqsE '"Dirty": *true' "$CACHE/vfsMeta/${REMOTE%:}"; }
 
+aushaengen() {   # bis zu 15 Sekunden lang versuchen
+    local ende=$((SECONDS + 15))
+    until fusermount3 -u "$DIR" 2>/dev/null; do
+        eingebunden || return 0
+        (( SECONDS < ende )) || return 1
+        sleep 1
+    done
+}
+blockierer() {   # Programme, die $DIR benutzen, z. B. "doublecmd (123), bash (456)"
+    local pid name liste=""
+    for pid in $(timeout 10 fuser -m "$DIR" 2>/dev/null); do
+        name=$(ps -o comm= -p "$pid") && liste+="${liste:+, }$name ($pid)"
+    done
+    # KeePassXC u. a. verbergen ihre offenen Dateien, fuser sieht sie nicht
+    echo "${liste:-Programm nicht erkennbar}"
+}
+
 AKTION="$1"; shift
 [[ "$AKTION" == ein || "$AKTION" == aus ]] || { echo "Aufruf: $0 ein|aus [KONTO ...]" >&2; exit 2; }
 KONTEN=("$@"); [[ ${#KONTEN[@]} -eq 0 ]] && mapfile -t KONTEN < <(zeilen | cut -d"|" -f1)
@@ -67,10 +84,10 @@ for k in "${KONTEN[@]}"; do
         fi
         if offen; then
             MELDUNG+=("$NAME: Uploads noch nicht fertig, später noch einmal versuchen"); FEHLER=1
-        elif fusermount3 -u "$DIR" 2>/dev/null || { sleep 2; fusermount3 -u "$DIR" 2>/dev/null; }; then
+        elif aushaengen; then
             MELDUNG+=("$NAME: ausgehängt")
         else
-            MELDUNG+=("$NAME: wird noch benutzt (Double Commander/Terminal im Ordner?)"); FEHLER=1
+            MELDUNG+=("$NAME: wird noch benutzt: $(blockierer)"); FEHLER=1
         fi
     fi
 done
