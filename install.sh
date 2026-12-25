@@ -14,7 +14,6 @@ fenster() {
     pakete wmctrl xdotool x11-utils x11-xserver-utils gnome-terminal
     ordner "$REPO/fenster"
     verknuepfe "$REPO/fenster/config/x-fsearch-mimeapps.list" "$HOME/.config/x-fsearch-mimeapps.list"
-    verknuepfe "$REPO/fenster/globale-shortcuts.md" "$HOME/globale-shortcuts.md"
     command -v fsearch >/dev/null && kuerzel FSearch "$BIN/fsearch-dc" '<Primary><Shift><Alt>e'
     kuerzel Brave "$BIN/brave-focus.sh" '<Shift><Super>g'
     kuerzel Gemini "$BIN/gemini-focus.sh" '<Super>g'
