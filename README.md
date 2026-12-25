@@ -19,7 +19,7 @@ MAC-Adressen, auch in der Git-Geschichte.
 `./install.sh fenster sysup` richtet einzelne Themen ein, ohne Angabe wird je Thema gefragt.
 `google-drive`, `rdp` und `macbook` hängen an bestimmten Konten oder Geräten und müssen immer ausdrücklich genannt werden.
 
-CopyQ-Befehl für `clip-mpv.sh` (in CopyQ F6, „Befehle laden“ oder einfügen):
+CopyQ-Befehl für `clip-mpv.sh` (in CopyQ F6, einfügen, Pfad anpassen):
 
 ```
 [Command]
@@ -27,7 +27,7 @@ Name=Medien-URL in mpv
 Match=^\\s*https?:\\/\\/\\S+\\s*$
 Input=text/plain
 Automatic=true
-Command=bash -c "exec ~/.local/bin/clip-mpv.sh"
+Command=/home/BENUTZER/.local/bin/clip-mpv.sh
 ```
 
 Alias für `~/.bashrc`:
