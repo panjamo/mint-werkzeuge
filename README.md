@@ -1,4 +1,4 @@
-# linux-werkzeuge
+# mint-werkzeuge
 
 Kleine Helfer für Linux Mint mit Cinnamon (X11), nach Themen geordnet. Jedes Thema lässt sich einzeln einrichten.
 
@@ -30,6 +30,8 @@ Kleine Helfer für Linux Mint mit Cinnamon (X11), nach Themen geordnet. Jedes Th
 Für Linux Mint / Ubuntu. Als normaler Benutzer, ohne sudo:
 
 ```bash
+git clone https://github.com/panjamo/mint-werkzeuge.git
+cd mint-werkzeuge
 ./install.sh --pruefen   # zeigt nur, was fehlt
 ./install.sh             # richtet ein
 ```
