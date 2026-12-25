@@ -1,25 +1,36 @@
 #!/usr/bin/env bash
-# Google Drives als Ordner einbinden oder aushängen (beide Konten).
-# Aufruf: google-drive.sh ein|aus [eins] [zwei]   (ohne Konto: beide)
+# Google Drives als Ordner einbinden oder aushängen .
+# Aufruf: google-drive.sh ein|aus [KONTO ...]   (ohne Konto: alle)
+# Die Konten stehen in ~/.config/google-drive.conf.
 # Kein Umschalten: "ein" lässt Eingebundenes in Ruhe, "aus" Ausgehängtes.
 # Kein Autostart: rclone läuft nur, solange ein Drive eingebunden ist.
 
 CACHE="${GD_CACHE:-$HOME/.cache/rclone}"
 ICON=/usr/share/icons/Papirus/48x48/places/folder-google-drive.svg
 
+CONF="$HOME/.config/google-drive.conf"
+
+zeilen() {   # Konten aus CONF, ohne Kommentare und Leerraum: kurz|Name|Remote|Ordner|Adresse
+    sed -E 's/^[[:space:]]+//; s/[[:space:]]+$//; s/[[:space:]]*\|[[:space:]]*/|/g; /^#/d; /\|/!d' "$CONF" 2>/dev/null
+}
 konto() {   # setzt REMOTE, DIR, NAME
-    case "$1" in
-        eins) REMOTE=gdrive:      DIR="$HOME/GoogleDrive-1"; NAME=Eins ;;
-        zwei)  REMOTE=gdrive-2: DIR="$HOME/GoogleDrive-2";  NAME=Zwei ;;
-        *) echo "Unbekanntes Konto: $1" >&2; exit 2 ;;
-    esac
+    local kurz rest
+    while IFS='|' read -r kurz NAME REMOTE DIR rest; do
+        if [[ $kurz == "$1" ]]; then
+            REMOTE="${REMOTE%:}:"; DIR="${DIR/#\~/$HOME}"; return
+        fi
+    done < <(zeilen)
+    echo "Unbekanntes Konto: $1 (siehe $CONF)" >&2; exit 2
 }
 eingebunden() { grep -qF " $DIR fuse.rclone " /proc/mounts; }
 offen()       { grep -rqsE '"Dirty": *true' "$CACHE/vfsMeta/${REMOTE%:}"; }
 
 AKTION="$1"; shift
-[[ "$AKTION" == ein || "$AKTION" == aus ]] || { echo "Aufruf: $0 ein|aus [eins] [zwei]" >&2; exit 2; }
-KONTEN=("$@"); [[ ${#KONTEN[@]} -eq 0 ]] && KONTEN=(eins zwei)
+[[ "$AKTION" == ein || "$AKTION" == aus ]] || { echo "Aufruf: $0 ein|aus [KONTO ...]" >&2; exit 2; }
+KONTEN=("$@"); [[ ${#KONTEN[@]} -eq 0 ]] && mapfile -t KONTEN < <(zeilen | cut -d"|" -f1)
+if [[ ${#KONTEN[@]} -eq 0 ]]; then
+    notify-send -i dialog-information "Google Drive" "Noch kein Konto eingetragen: $CONF"; exit 1
+fi
 
 # Doppelklick abfangen: nur ein Aufruf gleichzeitig
 # (rclone erbt den Deskriptor nicht, sonst bliebe die Sperre bestehen)
@@ -73,7 +84,7 @@ fi
 
 exec 9>&-    # Sperre freigeben, sonst hält Double Commander sie fest
 if [[ $AKTION == ein && ${#ORDNER[@]} -gt 0 && -z "$GD_NO_DC" ]]; then
-    if [[ ${#ORDNER[@]} -eq 2 ]]; then
+    if [[ ${#ORDNER[@]} -ge 2 ]]; then
         setsid doublecmd --client -T -L "${ORDNER[0]}" -R "${ORDNER[1]}" >/dev/null 2>&1 &
     else
         setsid doublecmd --client -T "${ORDNER[0]}" >/dev/null 2>&1 &

@@ -3,11 +3,11 @@
 
     email_oeffnen.py Entwurf.md
 
-Gesendet wird nichts, das macht {NAME} selbst im Fenster.
+Gesendet wird nichts, das macht man selbst im Fenster.
 
 Aufbau des Entwurfs:
     Status: Entwurf …
-    **Von:** adresse            (optional, sonst Gmail)
+    **Von:** adresse            (optional, sonst aus ~/.config/email-oeffnen.conf)
     **An:** adresse (Notiz)     (mehrere mit Komma; Text ohne @ wird ignoriert)
     **Kopie:** adresse          (optional)
     **Betreff:** …
@@ -24,12 +24,19 @@ import subprocess
 import sys
 from pathlib import Path
 
-STANDARD_ABSENDER = "benutzer@example.org"  # nur Gmail überwacht der Postbote
+CONF = Path.home() / ".config/email-oeffnen.conf"  # Zeile „absender = adresse“
 ADRESSE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 
 
 def abbruch(text):
     sys.exit(f"Abbruch: {text}")
+
+
+def standard_absender():
+    """Adresse aus CONF; ohne Eintrag None, dann nimmt Thunderbird seine Standard-Identität."""
+    text = CONF.read_text(encoding="utf-8") if CONF.is_file() else ""
+    m = re.search(r"^[ \t]*absender[ \t]*=[ \t]*(\S+)", text, re.M)
+    return m.group(1) if m else None
 
 
 def feld(kopf, name):
@@ -86,7 +93,7 @@ def main():
     if re.search(r"^Status:\s*\**gesendet", kopf, re.M | re.I) and not (a.trotzdem or a.pruefen):
         abbruch("Der Entwurf ist als gesendet markiert (--trotzdem öffnet ihn dennoch).")
 
-    von = (ADRESSE.findall(feld(kopf, "Von")) or [STANDARD_ABSENDER])[0]
+    von = (ADRESSE.findall(feld(kopf, "Von")) or [standard_absender()])[0]
     an = ADRESSE.findall(feld(kopf, "An"))
     kopie = ADRESSE.findall(feld(kopf, "Kopie"))
     betreff = feld(kopf, "Betreff")
@@ -100,12 +107,13 @@ def main():
     if roh.strip() and not anhaenge:
         abbruch("Anhänge müssen als `pfad` in Backticks stehen.")
 
-    print(f"Von:     {von}\nAn:      {', '.join(an)}\nKopie:   {', '.join(kopie) or '-'}\nBetreff: {betreff}")
+    print(f"Von:     {von or '(Standard in Thunderbird)'}\nAn:      {', '.join(an)}\nKopie:   {', '.join(kopie) or '-'}\nBetreff: {betreff}")
     for datei in anhaenge:
         print(f"Anhang:  {datei.name} ({datei.stat().st_size // 1024} KB)")
     print(f"Text:    {len(text)} Zeichen")
 
-    angaben = [f"preselectid={identitaet(von)}", "format=text", f"to={wert(', '.join(an))}"]
+    angaben = [f"preselectid={identitaet(von)}"] if von else []
+    angaben += ["format=text", f"to={wert(', '.join(an))}"]
     if kopie:
         angaben.append(f"cc={wert(', '.join(kopie))}")
     angaben += [f"subject={wert(betreff)}", f"body={wert(text)}"]

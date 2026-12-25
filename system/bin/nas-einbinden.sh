@@ -9,7 +9,9 @@ FSTAB=/etc/fstab
 [ "$EUID" = 0 ] || { echo "Bitte mit sudo starten."; exit 1; }
 OWNER_UID=${SUDO_UID:-1000}; OWNER_GID=${SUDO_GID:-1000}
 
-read -rp "Synology-Benutzer: " U
+ALT=$(sed -n 's/^username=//p' "$CRED" 2>/dev/null || true)   # Benutzer vom letzten Mal vorschlagen
+read -rp "Synology-Benutzer${ALT:+ [$ALT]}: " U; U=${U:-$ALT}
+[ -n "$U" ] || { echo "Kein Benutzer angegeben."; exit 1; }
 read -rsp "Passwort: " P; echo
 TMP=$(mktemp); trap 'rm -f "$TMP" "$TMP.fstab"' EXIT   # mktemp: nur root lesbar
 printf 'username=%s\npassword=%s\n' "$U" "$P" > "$TMP"; unset P

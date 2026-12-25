@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
-# Beim Einloggen beide Google Drives für Nemo (GVFS) einbinden: beide Konten.
-URIS=("google-drive://benutzer@example.org/" "google-drive://benutzer2@example.org/")
+# Beim Einloggen die Google Drives für Nemo (GVFS) einbinden.
+# Die Adressen stehen in der letzten Spalte von ~/.config/google-drive.conf.
+mapfile -t URIS < <(sed -E '/^[[:space:]]*#/d' "$HOME/.config/google-drive.conf" 2>/dev/null |
+  awk -F'|' '{gsub(/[[:space:]]/, "", $5)} $5 {print "google-drive://" $5 "/"}')
+[ ${#URIS[@]} -gt 0 ] || exit 0
 TIMEOUT=120
 ELAPSED=0
 

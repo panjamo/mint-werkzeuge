@@ -1,11 +1,17 @@
 #!/usr/bin/env bash
-#
-
-#   /from-stdin:force \
-#
+# Weckt einen Windows-Rechner und verbindet per RDP.
+# Adresse, Benutzer und MAC stehen in ~/.config/rdp-windows.conf, das Passwort im Schlüsselbund ("windows-rdp").
 
 LOG="$HOME/.cache/rdp-windows.log"
 exec >"$LOG" 2>&1   # Ausgabe ins Log statt in eine Konsole
+
+CONF="$HOME/.config/rdp-windows.conf"
+RDP_HOST='' RDP_BENUTZER='' WOL_MAC='' WOL_BROADCAST=''
+[[ -f $CONF ]] && . "$CONF"
+if [[ -z $RDP_HOST || -z $RDP_BENUTZER ]]; then
+  notify-send -i dialog-information "Windows RDP" "Bitte zuerst Rechner und Benutzer eintragen: $CONF"
+  exit 1
+fi
 
 # --- Splash: zeigt "Verbinde mit Windows …" bis das RDP-Fenster erscheint ---
 SPLASH_STATUS="$HOME/.cache/rdp-splash.status"
@@ -25,7 +31,7 @@ trap splash_off EXIT
 
 splash_on "Rechner wird geweckt …"
 
-wakeonlan -i 192.168.1.255 00:11:22:33:44:55
+[[ -n $WOL_MAC ]] && wakeonlan ${WOL_BROADCAST:+-i "$WOL_BROADCAST"} "$WOL_MAC"
 
 # Passwort aus dem Linux-Schlüsselbund holen (Eintrag "windows-rdp")
 if ! RDP_PW=$("$HOME/.local/bin/keyring-secret" lookup windows-rdp); then
@@ -42,8 +48,8 @@ for ((try = 1; try <= MAX_TRIES; try++)); do
   start=$SECONDS
   splash_on "Verbindungsversuch $try von $MAX_TRIES"
 
-  xfreerdp3 /v:192.168.1.20:3389 \
-    /u:'\benutzer@example.org' \
+  xfreerdp3 /v:"$RDP_HOST" \
+    /u:"$RDP_BENUTZER" \
     /sec:nla \
     '/auth-pkg-list:none,ntlm' \
     /f \

@@ -2,7 +2,7 @@
 Type=Application
 Version=1.0
 Name=Google Drive einbinden
-Comment=Beide Google Drives (beide Konten) als Ordner einbinden
+Comment=Alle eingetragenen Google Drives als Ordner einbinden
 Exec=@HOME@/.local/bin/google-drive.sh ein
 Icon=/usr/share/icons/Papirus/48x48/places/folder-google-drive.svg
 Terminal=false

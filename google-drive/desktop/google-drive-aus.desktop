@@ -2,7 +2,7 @@
 Type=Application
 Version=1.0
 Name=Google Drive aushängen
-Comment=Beide Google Drives (beide Konten) aushängen
+Comment=Alle eingetragenen Google Drives aushängen
 Exec=@HOME@/.local/bin/google-drive.sh aus
 Icon=/usr/share/icons/Papirus/48x48/places/folder-google-drive.svg
 Terminal=false

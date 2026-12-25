@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Name=Mount Google Drive (beide Konten)
+Name=Mount Google Drive
 Exec=@HOME@/.local/bin/mount-gdrive.sh
 Hidden=false
 NoDisplay=false

@@ -1,25 +1,60 @@
 # linux-werkzeuge
 
-Kleine Helfer für Linux Mint / Cinnamon (X11), nach Themen geordnet.
+Kleine Helfer für Linux Mint mit Cinnamon (X11), nach Themen geordnet. Jedes Thema lässt sich einzeln einrichten.
 
-**Nicht ungeprüft veröffentlichen:** `google-drive/`, `rdp/` und `email/` enthalten private Mailadressen, Rechner- und
-MAC-Adressen, auch in der Git-Geschichte.
+| Thema | Was es kann |
+|---|---|
+| `fenster` | Programme per Kürzel starten oder nach vorne holen, Fenster zentrieren, FSearch-Treffer im Double Commander zeigen |
+| `medien` | kopierte Videolinks sofort in mpv abspielen, Medientasten für den gerade spielenden Player, mpv merkt sich Film und Stelle |
+| `sysup` | aktualisiert täglich Programme, die nicht über apt kommen |
+| `email` | öffnet einen als Textdatei geschriebenen Entwurf als fertiges Thunderbird-Fenster (sendet nie selbst) |
+| `system` | Passwörter im Schlüsselbund (`keyring-secret`), Synology-NAS einbinden, Erinnerung an überfällige Sicherungen |
+| `google-drive` | Google Drives als Ordner ein- und aushängen |
+| `rdp` | Windows-Rechner wecken und per Remotedesktop verbinden |
+| `macbook` | Tastaturlicht und Energieprofil beim Start setzen |
 
-| Thema | Inhalt | Kürzel |
-|---|---|---|
-| `fenster` | Programme starten oder nach vorne holen, Fenster zentrieren, FSearch → Double Commander | `Super+G` Gemini, `Super+Shift+G` Brave, `Super+K` KeePassXC, `Ctrl+Super+G` Claude Code, `Ctrl+Super+D` Double Commander, `Alt+Super+C` zentrieren, `Ctrl+Shift+Alt+E` FSearch |
-| `medien` | mpv-Einstellungen und Skripte, Medientasten, kopierte Videolinks in mpv | Medientasten, in mpv F8 Playlist |
-| `sysup` | Programme außerhalb von apt aktualisieren | Alias `sysup` |
-| `email` | E-Mail-Entwurf als Thunderbird-Fenster öffnen | |
-| `system` | `keyring-secret`, NAS einbinden, an Sicherung erinnern | |
-| `google-drive` | Drives per rclone und GVFS einbinden | |
-| `rdp` | Windows-Rechner wecken und verbinden | |
-| `macbook` | Tastaturlicht und Energieprofil beim Start | |
+## Tastenkürzel
 
-`./install.sh fenster sysup` richtet einzelne Themen ein, ohne Angabe wird je Thema gefragt.
-`google-drive`, `rdp` und `macbook` hängen an bestimmten Konten oder Geräten und müssen immer ausdrücklich genannt werden.
+| Kürzel | Aktion |
+|---|---|
+| `Super+G` / `Super+Shift+G` | Gemini / Brave |
+| `Super+K` | KeePassXC |
+| `Ctrl+Super+G` | Claude Code im Terminal |
+| `Ctrl+Super+D` | Double Commander |
+| `Ctrl+Shift+Alt+E` | FSearch |
+| `Alt+Super+C` | aktives Fenster zentrieren |
+| `F8` in mpv | Playlist anzeigen |
 
-CopyQ-Befehl für `clip-mpv.sh` (in CopyQ F6, einfügen, Pfad anpassen):
+## Einrichten
+
+Für Linux Mint / Ubuntu. Als normaler Benutzer, ohne sudo:
+
+```bash
+./install.sh --pruefen   # zeigt nur, was fehlt
+./install.sh             # richtet ein
+```
+
+Das Skript fragt, bevor es Pakete installiert oder Timer einschaltet, und lässt sich beliebig oft ausführen. Vorhandene andere Dateien
+legt es als `.vorher` beiseite. Was von Hand zu tun bleibt, steht am Ende der Ausgabe.
+
+Ohne Angabe wird je Thema gefragt. Einzelne Themen: `./install.sh fenster medien`. Die Themen `google-drive`, `rdp` und `macbook`
+hängen an eigenen Konten oder Geräten und müssen immer ausdrücklich genannt werden.
+
+## Eigene Werte
+
+Persönliches gehört nicht ins Repo. `install.sh` legt diese Dateien mit Erklärung und Beispiel an und lässt vorhandene in Ruhe:
+
+| Datei | Inhalt |
+|---|---|
+| `~/.config/google-drive.conf` | Google-Konten und Ordner |
+| `~/.config/rdp-windows.conf` | Adresse, Benutzer und MAC des Windows-Rechners |
+| `~/.config/email-oeffnen.conf` | Standard-Absender |
+
+Passwörter liegen im Schlüsselbund: `keyring-secret store DIENST BEZEICHNUNG`
+
+## Von Hand
+
+CopyQ-Befehl für kopierte Videolinks (F6 in CopyQ, einfügen, Pfad anpassen):
 
 ```
 [Command]
@@ -30,34 +65,21 @@ Automatic=true
 Command=/home/BENUTZER/.local/bin/clip-mpv.sh
 ```
 
-Alias für `~/.bashrc`:
+Alias für `~/.bashrc`, um alles sofort zu aktualisieren:
 
-```
+```bash
 alias sysup='deno upgrade; yt-dlp -U; ~/.local/bin/simpmusic-update.sh; ~/.local/bin/signal-cli-update.sh; rclone selfupdate; claude update; ~/.local/bin/opt-update.sh'
 ```
 
-## Einrichten
-
-```
-./install.sh --pruefen   # zeigt nur, was fehlt
-./install.sh             # richtet ein, fragt vor sudo und vor dem Einschalten von Timern
-```
-
-Beliebig oft ausführbar. Vorhandene andere Dateien werden als `.vorher` beiseitegelegt. Passwörter und Schlüssel
-sind nie im Repo; was von Hand nötig ist, steht am Ende der Ausgabe. `einrichten.sh` enthält die gemeinsamen
-Funktionen und ist in allen Repos gleich.
+`mpv.conf` ist auf einen Intel HD 6000 und 1440x900 abgestimmt, auf anderen Rechnern `hwdec` und `ytdl-format` anpassen.
 
 ## Aufbau
 
-Ein Ordner je Thema, darin `bin/` → `~/.local/bin/`, `systemd/` → `~/.config/systemd/user/`, `desktop/` → `~/.local/share/applications/`,
-`icons/` → `~/.local/share/icons/`, `config/` → `~/.config/`. Die Dateien in `macbook/` gehören root und werden kopiert, nicht verknüpft.
+Je Thema ein Ordner, darin `bin/`, `config/`, `systemd/`, `desktop/`, `icons/`, soweit nötig.
+Installiert werden Verknüpfungen in dieses Repo: Den Ordner also behalten und Änderungen hier machen, sie wirken sofort.
+Ausnahme sind die Vorlagen in `desktop/` (`@HOME@`), nach deren Änderung `./install.sh` nochmals ausführen.
 
-Änderungen immer hier machen, nicht die Verknüpfungen ersetzen (z. B. mit `sed -i`). Sie wirken sofort.
-`.desktop`-Dateien sind Vorlagen (`@HOME@`): nach Änderungen `./install.sh` ausführen.
+---
 
-## Geschichte
-
-Entstanden mit Claude Code. Die Commits vor dem 25.12.2026 sind nachträglich aus alten Sessions wiederhergestellt; Zwischenstände innerhalb weniger Minuten sind zusammengefasst.
-
-Lücken: Von `brave-focus.sh`, `close-all-windows.sh` und `mount-gdrive.sh` ist die Entstehung nicht belegt. Frühere Stände von
-`rdp-windows.sh` fehlen absichtlich, weil darin noch ein Passwort stand.
+Entstanden mit [Claude Code](https://claude.com/claude-code). `einrichten.sh` enthält die Funktionen von `install.sh` und ist in allen
+meinen Repos gleich.

@@ -62,6 +62,13 @@ sysup() {
 email() {
     pakete thunderbird python3
     ordner "$REPO/email"
+    lokal "$HOME/.config/email-oeffnen.conf" <<'E'
+# Absender für email_oeffnen.py, wenn im Entwurf kein **Von:** steht.
+# Die Adresse muss in Thunderbird eingerichtet sein. Ohne Eintrag gilt die Standard-Identität von Thunderbird.
+#
+# Beispiel:
+# absender = vorname.nachname@example.org
+E
 }
 
 system() {
@@ -76,7 +83,17 @@ google-drive() {
     programm rclone "https://rclone.org/downloads/"
     ordner "$REPO/google-drive"
     erzeuge "$REPO/google-drive/autostart/mount-gdrive.desktop" "$HOME/.config/autostart/mount-gdrive.desktop"
-    von_hand "rclone config: Remotes gdrive und gdrive-2 anlegen; beide Konten in den Online-Konten hinzufügen"
+    lokal "$HOME/.config/google-drive.conf" <<'E'
+# Google-Konten für google-drive.sh (Ordner per rclone) und mount-gdrive.sh (Nemo, beim Anmelden).
+# Eine Zeile je Konto, beliebig viele, Spalten mit | getrennt:
+#   Kurzname | Anzeigename | rclone-Remote | Ordner zum Einbinden | Google-Adresse
+# Das Remote vorher mit „rclone config“ anlegen. Die Google-Adresse braucht nur Nemo: Konto dafür in den
+# Online-Konten hinzufügen, sonst die letzte Spalte leer lassen.
+#
+# Beispiel:
+# privat | Privat | gdrive | ~/GoogleDrive | vorname.nachname@gmail.com
+E
+    von_hand "Google Drive: je Konto „rclone config“ ausführen, für Nemo zusätzlich in den Online-Konten hinzufügen"
 }
 
 rdp() {
@@ -84,7 +101,17 @@ rdp() {
     programm keyring-secret "Thema system"
     ordner "$REPO/rdp"
     von_hand "Windows-Passwort in den Schlüsselbund; der Befehl wartet auf die Eingabe: keyring-secret store windows-rdp 'Windows RDP'"
-    von_hand "Adressen und Benutzer in rdp/bin/rdp-windows.sh prüfen"
+    lokal "$HOME/.config/rdp-windows.conf" <<'E'
+# Windows-Rechner für rdp-windows.sh. Werte in einfache Anführungszeichen, das Passwort gehört in den Schlüsselbund.
+#
+# Beispiel: Adresse, bei Bedarf mit Port, und Benutzer (Microsoft-Konto mit \ davor):
+# RDP_HOST='192.168.1.20:3389'
+# RDP_BENUTZER='\vorname@example.org'
+#
+# Nur nötig, wenn der Rechner über das Netz geweckt werden soll (Wake-on-LAN):
+# WOL_MAC='00:11:22:33:44:55'
+# WOL_BROADCAST='192.168.1.255'
+E
 }
 
 macbook() {   # Teile für root: Kopien, keine Verknüpfungen
