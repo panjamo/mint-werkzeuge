@@ -74,6 +74,7 @@ system() {
     pakete python3-gi gir1.2-secret-1 cifs-utils libnotify-bin deja-dup
     ordner "$REPO/system"
     timer sicherung-erinnern.timer "erinnert an überfällige Déjà-Dup-Sicherungen"
+    timer abbild-erinnern.timer "erinnert alle drei Monate an ein Abbild der Systemplatte"
     von_hand "NAS einbinden: sudo $BIN/nas-einbinden.sh"
 }
 

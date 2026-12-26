@@ -8,7 +8,7 @@ Kleine Helfer für Linux Mint mit Cinnamon (X11), nach Themen geordnet. Jedes Th
 | `medien` | kopierte Videolinks sofort in mpv abspielen, Medientasten für den gerade spielenden Player, mpv merkt sich Film und Stelle |
 | `sysup` | aktualisiert täglich Programme, die nicht über apt kommen |
 | `email` | öffnet einen als Textdatei geschriebenen Entwurf als fertiges Thunderbird-Fenster (sendet nie selbst) |
-| `system` | Passwörter im Schlüsselbund (`keyring-secret`), Synology-NAS einbinden, Erinnerung an überfällige Sicherungen |
+| `system` | Passwörter im Schlüsselbund (`keyring-secret`), Synology-NAS einbinden, Erinnerung an überfällige Sicherungen und alle drei Monate an ein Abbild der Systemplatte |
 | `google-drive` | Google Drives als Ordner ein- und aushängen |
 | `rdp` | Windows-Rechner wecken und per Remotedesktop verbinden |
 | `macbook` | Tastaturlicht und Energieprofil beim Start setzen |

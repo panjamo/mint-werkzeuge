@@ -1,0 +1,11 @@
+[Unit]
+Description=Alle drei Monate an ein Abbild der Systemplatte erinnern
+
+[Timer]
+# am 26. im März, Juni, September und Dezember
+OnCalendar=*-03,06,09,12-26 10:00
+# war der Rechner aus, beim nächsten Anmelden nachholen
+Persistent=true
+
+[Install]
+WantedBy=timers.target

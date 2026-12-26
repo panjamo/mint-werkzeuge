@@ -1,0 +1,7 @@
+[Unit]
+Description=An das vierteljährliche Abbild der Systemplatte erinnern
+
+[Service]
+Type=oneshot
+# critical: Die Meldung bleibt stehen, bis sie weggeklickt wird
+ExecStart=/usr/bin/notify-send -u critical -i drive-harddisk "Abbild der Systemplatte fällig" "Vierteljährliches Abbild mit Rescuezilla: vom Rescuezilla-Medium starten (Mac: Option-Taste) → Backup → Systemplatte auf die externe Platte."
